@@ -245,9 +245,11 @@ namespace Louis.CustomPackages.CommandLineInterface.UI {
 
                 if(!string.IsNullOrWhiteSpace(command)) {
                     _commandHandler?.PushCommand(command);
-                    _commandHistory.Add(command);
-                    if(_commandHistory.Count > _maxCommandHistory) {
-                        _commandHistory.RemoveAt(0);
+                    if (!CommandPrivacy.IsSensitive(command, _commandRegistry)) {
+                        _commandHistory.Add(command);
+                        if (_commandHistory.Count > _maxCommandHistory) {
+                            _commandHistory.RemoveAt(0);
+                        }
                     }
                 }
 

@@ -103,3 +103,10 @@
 - Fixed JSON array argument binding by wrapping arrays internally before Unity deserialization, supporting one-dimensional arrays of Unity-serializable elements without changing command syntax or public APIs.
 - Added regression coverage for multiline arrays of choice objects, empty arrays, and non-array input.
 - Added escaped quote and backslash handling in quoted command strings and JSON tokenization; JSON escapes are preserved for deserialization.
+
+
+## [1.10.0] - 17/11/2026
+- Added `CommandSchema.WithSensitiveArguments()` and `SensitiveArguments` metadata so commands such as kiosk provisioning can mark their inputs as confidential.
+- Added `CommandPrivacy` detection for sensitive commands, including case variations, malformed arguments and nested command text. The console excludes these inputs from command history; input remains visible while typing.
+- Sanitized compilation and execution error output for sensitive commands across CommandHandler entry points, avoiding disclosure of arguments through exception messages. Ordinary commands retain diagnostic error details.
+- Added regression tests for sensitive-input detection, redaction, ordinary diagnostics and unchanged token binding, plus the required UniTask test-assembly reference.

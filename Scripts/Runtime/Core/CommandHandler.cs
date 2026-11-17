@@ -72,7 +72,10 @@ namespace Louis.CustomPackages.CommandLineInterface.Core {
             try {
                 await callback.Invoke(command.BoundArgs, token);
             } catch(Exception e) {
-                LogDispatch.Log("CommandManager", e.Message, LogLevel.Error);
+                LogDispatch.Log("CommandManager",
+                    CommandPrivacy.Error(command.CommandName + " " +
+                        string.Join(" ", command.RawTokens ?? Array.Empty<string>()), _registry, e),
+                    LogLevel.Error);
             }
         }
 
@@ -88,7 +91,9 @@ namespace Louis.CustomPackages.CommandLineInterface.Core {
                     _commandQueue.Enqueue(command);
                 }
             } catch(Exception e) {
-                LogDispatch.Log("CommandManager", e.ToString(), LogLevel.Error);
+                LogDispatch.Log("CommandManager",
+                    CommandPrivacy.Error(keyword + " " + string.Join(" ", args ?? Array.Empty<string>()), _registry, e),
+                    LogLevel.Error);
             }
         }
 
@@ -104,7 +109,9 @@ namespace Louis.CustomPackages.CommandLineInterface.Core {
                 // Reuse the existing overload that respects ExecuteImmediately.
                 PushCommand(command);
             } catch(Exception e) {
-                LogDispatch.Log("CommandManager", e.ToString(), LogLevel.Error);
+                LogDispatch.Log("CommandManager",
+                    CommandPrivacy.Error(raw, _registry, e),
+                    LogLevel.Error);
             }
         }
 

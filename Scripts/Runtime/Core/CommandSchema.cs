@@ -11,6 +11,12 @@ namespace Louis.CustomPackages.CommandLineInterface.Core {
 
         public string Description { get; private set; }
         public bool ExecuteImmediately { get; private set; }
+        public bool SensitiveArguments { get; private set; }
+
+        public CommandSchema WithSensitiveArguments() {
+            SensitiveArguments = true;
+            return this;
+        }
         public IReadOnlyList<ArgDef> Args => _args;
         public IReadOnlyList<FlagDef> Flags => _flags;
         public IReadOnlyList<FlagChoiceDef> FlagChoices => _flagChoices;
