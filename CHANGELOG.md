@@ -116,3 +116,7 @@
 - Added IRemoteCommandHandler.TryPushRemoteCommand for network receivers without changing existing ICommandHandler implementations. OSC now uses this guarded entry point and fails closed for handlers without remote support.
 - Preserve remote origin through runRepeated so nested commands cannot bypass local-only restrictions. Unknown or malformed remote commands fail closed and rejection messages never include their arguments.
 - Added local/remote, case-insensitive, malformed-input, nested-command and execution-time regression checks.
+
+
+## [1.11.1] - 17/12/2026
+- Tiny log ordering fix on remote command acceptance

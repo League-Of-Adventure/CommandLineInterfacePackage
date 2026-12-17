@@ -132,13 +132,14 @@ namespace Louis.CustomPackages.CommandLineInterface.Core {
         // appear in argument errors. Recheck at execution in case registrations change.
         public bool TryPushRemoteCommand(string raw) {
             try {
-                if(string.IsNullOrWhiteSpace(raw) || raw.Length > 2048 || raw.IndexOfAny(new[] {'\r','\n','\0'}) >= 0)
+                if(string.IsNullOrWhiteSpace(raw) || raw.Length > 2048 || raw.IndexOfAny(new[] { '\r', '\n', '\0' }) >= 0)
                     return RejectRemote();
                 var tokens = CommandTokenizer.Tokenize(raw);
                 if(tokens.Length == 0) return RejectRemote();
                 return TryPushRemoteCommand(tokens[0], tokens[1..]);
             } catch { return RejectRemote(); }
         }
+
         public bool TryPushRemoteCommand(string keyword, string[] args) {
             try {
                 if(string.IsNullOrWhiteSpace(keyword) || keyword.Length + string.Join(" ", args ?? Array.Empty<string>()).Length > 2048)
@@ -148,11 +149,12 @@ namespace Louis.CustomPackages.CommandLineInterface.Core {
                 var command = _compiler.CreateCommand(keyword, args);
                 if(!command.IsCompiled) return RejectRemote();
                 command.MarkRemote();
-                PushCommand(command);
                 LogDispatch.Log("CommandManager", "Remote command accepted: " + command.CommandName, LogLevel.Info);
+                PushCommand(command);
                 return true;
             } catch { return RejectRemote(); }
         }
+
         static bool RejectRemote() {
             LogDispatch.Log("CommandManager", "Remote command rejected: invalid, unknown or local-only command.", LogLevel.Warning);
             return false;
