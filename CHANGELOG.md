@@ -110,3 +110,9 @@
 - Added `CommandPrivacy` detection for sensitive commands, including case variations, malformed arguments and nested command text. The console excludes these inputs from command history; input remains visible while typing.
 - Sanitized compilation and execution error output for sensitive commands across CommandHandler entry points, avoiding disclosure of arguments through exception messages. Ordinary commands retain diagnostic error details.
 - Added regression tests for sensitive-input detection, redaction, ordinary diagnostics and unchanged token binding, plus the required UniTask test-assembly reference.
+
+## [1.11.0] - 17/12/2026
+- Added CommandSchema.WithLocalOnly() and LocalOnly metadata. Local console execution remains available; remote execution rejects marked commands before argument binding and checks the marker again at execution.
+- Added IRemoteCommandHandler.TryPushRemoteCommand for network receivers without changing existing ICommandHandler implementations. OSC now uses this guarded entry point and fails closed for handlers without remote support.
+- Preserve remote origin through runRepeated so nested commands cannot bypass local-only restrictions. Unknown or malformed remote commands fail closed and rejection messages never include their arguments.
+- Added local/remote, case-insensitive, malformed-input, nested-command and execution-time regression checks.

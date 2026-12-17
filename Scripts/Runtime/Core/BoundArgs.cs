@@ -2,6 +2,7 @@ using System.Collections.Generic;
 
 namespace Louis.CustomPackages.CommandLineInterface.Core {
     public class BoundArgs {
+        public bool IsRemote { get; internal set; }
         readonly Dictionary<string, object> _values;
         readonly HashSet<string> _flags;
 

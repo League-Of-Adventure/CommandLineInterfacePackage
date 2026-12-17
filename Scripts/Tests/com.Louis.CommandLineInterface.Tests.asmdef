@@ -2,6 +2,9 @@
     "name": "com.Louis.CommandLineInterface.Tests",
     "rootNamespace": "Louis.CustomPackages.CommandLineInterface.Tests",
     "references": [
+        "VContainer",
+        "com.Louis.CommandLineInterface.Logs",
+        "com.Louis.CommandLineInterface.Commands",
         "UniTask",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",

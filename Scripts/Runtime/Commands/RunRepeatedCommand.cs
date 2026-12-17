@@ -64,7 +64,7 @@ namespace com.Louis.CommandLineInterface.Commands {
             _runningOperations.Add(key, cts);
             CancellationToken cancellationToken = CancellationTokenSource.CreateLinkedTokenSource(cts.Token, _cts.Token).Token;
             LogDispatch.Log(this, $"Started looping command with key={{{key}}}", LogLevel.Success);
-            RunRepeated(command, interval, key, cancellationToken).Forget();
+            RunRepeated(command, interval, key, args.IsRemote, cancellationToken).Forget();
             return UniTask.CompletedTask;
         }
 
@@ -81,16 +81,19 @@ namespace com.Louis.CommandLineInterface.Commands {
             return UniTask.CompletedTask;
         }
 
-        async UniTaskVoid RunRepeated(string rawCommand, float interval, string key, CancellationToken cancellationToken) {
-            Command command = _commandCompiler.CreateCommand(rawCommand);
+        async UniTaskVoid RunRepeated(string rawCommand, float interval, string key, bool remote, CancellationToken cancellationToken) {
+            // A remote wrapper must never convert its child into a trusted local command.
+            Command command = remote ? null : _commandCompiler.CreateCommand(rawCommand);
 
             try {
                 while(!cancellationToken.IsCancellationRequested) {
-                    _commandHandler.PushCommand(command);
+                    if(remote) {
+                        if(_commandHandler is not IRemoteCommandHandler remoteHandler || !remoteHandler.TryPushRemoteCommand(rawCommand)) break;
+                    } else _commandHandler.PushCommand(command);
                     await UniTask.Delay(TimeSpan.FromSeconds(interval), cancellationToken: cancellationToken);
                 }
             } catch(OperationCanceledException) { } finally {
-                if(_runningOperations.ContainsKey(key) && cancellationToken.IsCancellationRequested) {
+                if(_runningOperations.ContainsKey(key)) {
                     _runningOperations.Remove(key);
                 }
             }

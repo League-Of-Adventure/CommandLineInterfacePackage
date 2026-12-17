@@ -30,6 +30,10 @@ namespace Louis.CustomPackages.CommandLineInterface.Core {
         UniTask ExecuteAsync(BoundArgs args, CancellationToken token);
     }
 
+    public interface IRemoteCommandHandler {
+        bool TryPushRemoteCommand(string command);
+        bool TryPushRemoteCommand(string keyword, string[] args);
+    }
     public interface ICommandHandler {
         void PushCommand(Command command);
         void PushCommand(string command);

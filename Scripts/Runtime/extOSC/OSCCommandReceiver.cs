@@ -41,7 +41,7 @@ namespace Louis.CustomPackages.CommandLineInterface.OSC {
             for(int i = 0; i < argCount; i++) {
                 parameters[i] = message.Values[i + 1].StringValue;
             }
-            _commandHandler?.PushCommand(cmdName, parameters);
+            (_commandHandler as IRemoteCommandHandler)?.TryPushRemoteCommand(cmdName, parameters);
         }
     }
 #endif

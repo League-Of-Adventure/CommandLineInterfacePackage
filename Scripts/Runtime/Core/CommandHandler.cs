@@ -16,7 +16,7 @@ namespace Louis.CustomPackages.CommandLineInterface.Core {
     [RequireComponent(typeof(LogDispatcher))]
     [RequireComponent(typeof(CommandRegistry))]
     [RequireComponent(typeof(CommandCompiler))]
-    public class CommandHandler : ICommandHandler, IInitializable, IDisposable {
+    public class CommandHandler : ICommandHandler, IRemoteCommandHandler, IInitializable, IDisposable {
         CancellationTokenSource _cts = new();
         readonly Queue<Command> _commandQueue = new();
         readonly ICommandEntryRegistry _registry;
@@ -68,6 +68,11 @@ namespace Louis.CustomPackages.CommandLineInterface.Core {
 
         async UniTask RunCommand(Command command, CancellationToken token) {
             if(!_registry.Schemas.ContainsKey(command.CommandName)) throw new CommandException($"Internal Error, not function bound for command {command.CommandName}");
+            if(command.IsRemote && _registry.Schemas[command.CommandName].LocalOnly) {
+                LogDispatch.Log("CommandManager", "Remote command rejected: local-only command.", LogLevel.Warning);
+                return;
+            }
+            command.BoundArgs.IsRemote = command.IsRemote;
             var callback = _registry.Callbacks[command.CommandName];
             try {
                 await callback.Invoke(command.BoundArgs, token);
@@ -121,6 +126,36 @@ namespace Louis.CustomPackages.CommandLineInterface.Core {
             } else {
                 _commandQueue.Enqueue(command);
             }
+        }
+
+        // Receiver boundary: check before binding so rejected provisioning tokens cannot
+        // appear in argument errors. Recheck at execution in case registrations change.
+        public bool TryPushRemoteCommand(string raw) {
+            try {
+                if(string.IsNullOrWhiteSpace(raw) || raw.Length > 2048 || raw.IndexOfAny(new[] {'\r','\n','\0'}) >= 0)
+                    return RejectRemote();
+                var tokens = CommandTokenizer.Tokenize(raw);
+                if(tokens.Length == 0) return RejectRemote();
+                return TryPushRemoteCommand(tokens[0], tokens[1..]);
+            } catch { return RejectRemote(); }
+        }
+        public bool TryPushRemoteCommand(string keyword, string[] args) {
+            try {
+                if(string.IsNullOrWhiteSpace(keyword) || keyword.Length + string.Join(" ", args ?? Array.Empty<string>()).Length > 2048)
+                    return RejectRemote();
+                if(!_registry.Schemas.TryGetValue(keyword, out var schema) || schema.LocalOnly)
+                    return RejectRemote();
+                var command = _compiler.CreateCommand(keyword, args);
+                if(!command.IsCompiled) return RejectRemote();
+                command.MarkRemote();
+                PushCommand(command);
+                LogDispatch.Log("CommandManager", "Remote command accepted: " + command.CommandName, LogLevel.Info);
+                return true;
+            } catch { return RejectRemote(); }
+        }
+        static bool RejectRemote() {
+            LogDispatch.Log("CommandManager", "Remote command rejected: invalid, unknown or local-only command.", LogLevel.Warning);
+            return false;
         }
 
         async UniTask CancelAll(BoundArgs args, CancellationToken cancellationToken) {
